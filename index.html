@@ -125,6 +125,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sub2{margin:56px 0 20px;font-size:24px}.pl{margin:12px 0 0}.pl li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.pl li:last-child{border:0}.pl b{color:var(--text);font-weight:500;white-space:nowrap}.note{margin:32px 0 0;font-size:15px}
 a.svc{display:block;text-decoration:none;color:inherit}.ask{display:inline-block;margin-top:18px;color:var(--accent);font-weight:500;font-size:15px}
 .pl li{padding:0}.pl li a{display:flex;justify-content:space-between;gap:16px;padding:10px 0;width:100%;text-decoration:none;color:var(--muted)}.pl li a:hover{color:var(--text)}.pl b{color:var(--accent)!important}
+.vt{display:flex;gap:10px;margin-bottom:24px}.vwrap{position:relative;aspect-ratio:16/9;max-width:960px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vl{margin-top:16px;font-size:15px;color:var(--muted)}.vl a{color:var(--accent);font-weight:500;text-decoration:none}.vl a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -153,6 +154,14 @@ a.svc{display:block;text-decoration:none;color:inherit}.ask{display:inline-block
 </div><div class="scroll" aria-hidden="true"></div></section>
 
 <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<section id="watch" data-section><div class="wrap">
+<div class="vt reveal" role="group" aria-label="Video language"><button class="chip" type="button" data-l="en" aria-pressed="true">English</button><button class="chip" type="button" data-l="hi" aria-pressed="false">हिन्दी</button></div>
+<h2 class="reveal" id="vH">Watch: how customers find local businesses</h2>
+<p class="lead reveal" id="vP">A short video on how a Google Maps listing, a website and WhatsApp help more customers reach you.</p>
+<div class="vwrap reveal"><iframe id="vF" title="Explainer video in English" src="https://www.youtube-nocookie.com/embed/GJxNvAzZzJg" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<p class="vl reveal"><a id="vY" href="https://youtu.be/GJxNvAzZzJg" target="_blank" rel="noopener">Watch on YouTube</a> <span aria-hidden="true">·</span> <a id="vW" href="https://wa.me/919540750866?text=Hi%20Rishabh,%20I%20watched%20your%20video" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
+</div></section>
 
 <section id="about" class="about" data-section><div class="wrap reveal">
 <h2>About me</h2><p id="aboutText"></p><div class="facts" id="facts"></div>
@@ -287,6 +296,17 @@ if(matchMedia('(pointer:fine)').matches&&!reduce){
 function bindTilt(){if(!matchMedia('(pointer:fine)').matches||reduce)return;
  document.querySelectorAll('.tilt').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`});c.addEventListener('pointerleave',()=>c.style.transform='')})}
 drawProjects();
+</script>
+<script>
+(function(){var D={en:{id:"GJxNvAzZzJg",lang:"en",t:"Explainer video in English",h:"Watch: how customers find local businesses",p:"A short video on how a Google Maps listing, a website and WhatsApp help more customers reach you.",y:"Watch on YouTube",w:"Chat on WhatsApp",m:"Hi Rishabh, I watched your video"},
+hi:{id:"8MWMqMAwbj8",lang:"hi",t:"हिन्दी में explainer वीडियो",h:"देखिए: ग्राहक लोकल बिज़नेस को कैसे ढूँढते हैं",p:"एक छोटा वीडियो: Google Maps listing, वेबसाइट और WhatsApp से ज़्यादा ग्राहक आप तक कैसे पहुँचते हैं।",y:"YouTube पर देखें",w:"WhatsApp पर चैट करें",m:"Hi Rishabh, maine aapka video dekha"}};
+var sec=document.getElementById('watch');if(!sec)return;
+sec.querySelectorAll('.vt .chip').forEach(function(b){b.addEventListener('click',function(){var d=D[b.dataset.l];if(!d)return;
+sec.querySelectorAll('.vt .chip').forEach(function(c){c.setAttribute('aria-pressed',c===b)});
+sec.lang=d.lang;var f=document.getElementById('vF');f.src='https://www.youtube-nocookie.com/embed/'+d.id;f.title=d.t;
+document.getElementById('vH').textContent=d.h;document.getElementById('vP').textContent=d.p;
+var y=document.getElementById('vY');y.textContent=d.y;y.href='https://youtu.be/'+d.id;
+var w=document.getElementById('vW');w.textContent=d.w;w.href='https://wa.me/919540750866?text='+encodeURIComponent(d.m);})});})();
 </script>
 </body>
 </html>
