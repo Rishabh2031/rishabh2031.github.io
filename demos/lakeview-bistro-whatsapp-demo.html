@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lakeview Bistro — WhatsApp Automation Demo Preview</title>
+  <style>
+    :root {
+      --cream: #FAF7F2;
+      --espresso: #2C1E18;
+      --espresso-soft: #4A372E;
+      --gold: #C99A45;
+      --gold-soft: #F7EFE0;
+      --wa-header: #008069;
+      --wa-header-dark: #006B57;
+      --wa-bg: #EFEAE2;
+      --wa-incoming: #FFFFFF;
+      --wa-outgoing: #D9FDD3;
+      --wa-tick: #53BDEB;
+      --wa-text: #111B21;
+      --wa-muted: #667781;
+      --wa-link: #027EB5;
+      --wa-pill: #E7F3EF;
+      --sheet-green: #188038;
+      --sheet-head: #E6F4EA;
+      --danger: #D93025;
+      --shadow-phone: 0 24px 60px rgba(44, 30, 24, 0.22), 0 4px 16px rgba(44, 30, 24, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--wa-text);
+      overflow: hidden;
+    }
+
+    /* Outer Page Layout */
+    .page-wrapper {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 24px;
+      height: min(780px, calc(100vh - 54px));
+    }
+
+    /* Smartphone Frame */
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: 36px;
+      box-shadow: var(--shadow-phone);
+      border: 8px solid var(--espresso);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* Top Switcher Bar */
+    .top-switcher {
+      background: var(--espresso);
+      color: #FFFFFF;
+      padding: 8px 8px 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: var(--espresso);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .badge-count {
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      line-height: 1;
+      animation: popIn 0.25s ease;
+    }
+
+    .badge-count.hidden {
+      display: none;
+    }
+
+    .reset-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.2s ease;
+    }
+
+    .reset-btn:active {
+      transform: rotate(-120deg);
+    }
+
+    .preview-banner {
+      background: var(--gold-soft);
+      color: var(--espresso);
+      font-size: 10px;
+      font-weight: 600;
+      text-align: center;
+      padding: 4px 8px;
+      border-bottom: 1px solid rgba(201, 154, 69, 0.3);
+      letter-spacing: 0.1px;
+      flex-shrink: 0;
+    }
+
+    /* Push Notification Toast */
+    .toast {
+      position: absolute;
+      top: 72px;
+      left: 10px;
+      right: 10px;
+      background: rgba(44, 30, 24, 0.96);
+      color: #FFFFFF;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border-left: 4px solid var(--gold);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 60;
+      cursor: pointer;
+      transform: translateY(-140%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-text {
+      flex: 1;
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+
+    .toast-text strong {
+      display: block;
+      color: var(--gold);
+      font-size: 11px;
+      margin-bottom: 1px;
+    }
+
+    .toast-cta {
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 4px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* Screen Containers */
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* WhatsApp Header */
+    .wa-header {
+      background: var(--wa-header);
+      color: #FFFFFF;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .wa-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--espresso);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      border: 1.5px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .wa-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-subtitle {
+      font-size: 10.5px;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-icons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0.92;
+      padding-right: 2px;
+    }
+
+    /* WhatsApp Chat Wallpaper Area */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 14px;
+      background-color: var(--wa-bg);
+      background-image:
+        radial-gradient(rgba(44, 30, 24, 0.055) 1px, transparent 1px),
+        radial-gradient(rgba(0, 128, 105, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-area::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-area::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 4px;
+    }
+
+    .date-pill {
+      align-self: center;
+      background: #E1F3FB;
+      color: #54656F;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+      margin-bottom: 2px;
+    }
+
+    .sys-pill {
+      align-self: center;
+      background: #FFEECA;
+      color: #54452B;
+      font-size: 10.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-align: center;
+      max-width: 90%;
+      line-height: 1.3;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Message Bubbles */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+      animation: msgIn 0.2s ease-out;
+    }
+
+    .msg-row.incoming {
+      align-self: flex-start;
+    }
+
+    .msg-row.outgoing {
+      align-self: flex-end;
+    }
+
+    .bubble {
+      padding: 7px 9px 5px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.38;
+      box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.12);
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .msg-row.incoming .bubble {
+      background: var(--wa-incoming);
+      border-top-left-radius: 2px;
+    }
+
+    .msg-row.outgoing .bubble {
+      background: var(--wa-outgoing);
+      border-top-right-radius: 2px;
+    }
+
+    .bubble strong {
+      font-weight: 700;
+      color: #0B141A;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      font-size: 9.5px;
+      color: var(--wa-muted);
+      margin-top: 2px;
+    }
+
+    /* Interactive Reply Buttons inside Bubble Group */
+    .reply-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+      width: 100%;
+    }
+
+    .wa-action-btn {
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--wa-link);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(11, 20, 26, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .wa-action-btn:hover {
+      background: #F4F9FC;
+    }
+
+    .wa-action-btn:active {
+      transform: scale(0.985);
+    }
+
+    .wa-action-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    /* Rich Google Review Preview Card */
+    .review-card {
+      background: #F0F2F5;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .review-card-top {
+      background: linear-gradient(135deg, var(--espresso), var(--espresso-soft));
+      color: #FFFFFF;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .review-stars {
+      color: #F4B400;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .review-card-body {
+      padding: 8px 10px;
+      background: #FFFFFF;
+    }
+
+    .review-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--wa-text);
+    }
+
+    .review-card-sub {
+      font-size: 11px;
+      color: var(--wa-muted);
+      margin-top: 2px;
+    }
+
+    .coupon-pill {
+      display: inline-block;
+      background: var(--gold-soft);
+      border: 1px dashed var(--gold);
+      color: var(--espresso);
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Typing Dots */
+    .typing-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border-radius: 10px;
+      border-top-left-radius: 2px;
+      box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.12);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #91A0A8;
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 0.18s; }
+    .dot:nth-child(3) { animation-delay: 0.36s; }
+
+    /* Quick Tap Chips Above Input */
+    .chips-bar {
+      background: #F0F2F5;
+      padding: 6px 8px 2px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
+    }
+
+    .chips-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chips-bar:empty {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid rgba(0, 128, 105, 0.35);
+      background: #FFFFFF;
+      color: var(--wa-header);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: all 0.15s ease;
+    }
+
+    .chip:active {
+      background: var(--wa-header);
+      color: #FFFFFF;
+    }
+
+    .chip.stop-chip {
+      border-color: rgba(217, 48, 37, 0.4);
+      color: var(--danger);
+    }
+
+    /* Input Bar */
+    .input-bar {
+      background: #F0F2F5;
+      padding: 6px 8px 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .input-wrap {
+      flex: 1;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 0 14px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+    }
+
+    .chat-input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 13.5px;
+      color: var(--wa-text);
+      background: transparent;
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: var(--wa-header);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 128, 105, 0.3);
+      flex-shrink: 0;
+    }
+
+    .send-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* TAB 3 — Manager Alerts & Google Sheet */
+    .dashboard-area {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--cream);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dash-card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid rgba(44, 30, 24, 0.08);
+      box-shadow: 0 2px 8px rgba(44, 30, 24, 0.05);
+      overflow: hidden;
+    }
+
+    .dash-card-head {
+      padding: 10px 12px;
+      background: var(--espresso);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .dash-card-head.sheet {
+      background: var(--sheet-green);
+    }
+
+    .dash-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alert-item {
+      border: 1px solid #FADAD8;
+      background: #FEF6F5;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .alert-item.resolved {
+      border-color: #D2E8D8;
+      background: #F4FAF6;
+      opacity: 0.85;
+    }
+
+    .alert-item.flash {
+      animation: rowFlash 1.4s ease;
+    }
+
+    .alert-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .alert-item.resolved .alert-top {
+      color: var(--sheet-green);
+    }
+
+    .alert-msg {
+      font-size: 12.5px;
+      color: var(--wa-text);
+      line-height: 1.3;
+    }
+
+    .mini-btn {
+      align-self: flex-start;
+      border: none;
+      background: var(--wa-header);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mini-btn.done {
+      background: #E6F4EA;
+      color: var(--sheet-green);
+      cursor: default;
+    }
+
+    .empty-hint {
+      font-size: 11px;
+      color: var(--wa-muted);
+      background: #F8F5F0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    /* Spreadsheet Grid */
+    .sheet-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    table.sheet-table {
+      width: 100%;
+      min-width: 440px;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .sheet-table th {
+      background: var(--sheet-head);
+      color: #137333;
+      text-align: left;
+      padding: 6px 7px;
+      font-weight: 700;
+      border-bottom: 1.5px solid #CEEAD6;
+      white-space: nowrap;
+    }
+
+    .sheet-table td {
+      padding: 7px 7px;
+      border-bottom: 1px solid #EFEAE2;
+      white-space: nowrap;
+      color: var(--wa-text);
+    }
+
+    .sheet-table tr.flash td {
+      animation: rowFlash 1.5s ease;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .status-pill.redeemed {
+      background: #E6F4EA;
+      color: #137333;
+    }
+
+    .status-pill.optout {
+      background: #FCE8E6;
+      color: #C5221F;
+    }
+
+    .status-btn {
+      border: 1px solid var(--gold);
+      background: var(--gold-soft);
+      color: var(--espresso);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Accordion */
+    .accordion-trigger {
+      width: 100%;
+      border: none;
+      background: var(--gold-soft);
+      color: var(--espresso);
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .accordion-content {
+      display: none;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--espresso-soft);
+      border-top: 1px solid rgba(201, 154, 69, 0.25);
+    }
+
+    .accordion-content.open {
+      display: block;
+    }
+
+    /* Modal for Simulated 5-Star Google Review */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px 16px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      animation: popIn 0.22s ease;
+    }
+
+    .modal-stars {
+      font-size: 28px;
+      color: #F4B400;
+      margin: 8px 0;
+      letter-spacing: 3px;
+    }
+
+    .modal-btn {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--wa-header);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Desktop Side Live Panel */
+    .side-panel {
+      display: none;
+      flex: 1;
+      max-width: 460px;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .side-header {
+      background: #FFFFFF;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(44, 30, 24, 0.08);
+      box-shadow: 0 2px 10px rgba(44, 30, 24, 0.05);
+    }
+
+    .side-header h2 {
+      font-size: 17px;
+      color: var(--espresso);
+      margin-bottom: 3px;
+    }
+
+    .side-header p {
+      font-size: 12px;
+      color: var(--wa-muted);
+    }
+
+    .desktop-footer {
+      font-size: 11.5px;
+      color: var(--espresso-soft);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (min-width: 860px) {
+      .side-panel {
+        display: flex;
+      }
+    }
+
+    /* Mobile Full-Screen Edge-to-Edge for Clean 40s Screen Recordings */
+    @media (max-width: 500px) {
+      .page-wrapper {
+        padding: 0;
+        gap: 0;
+      }
+      .stage {
+        height: 100%;
+        max-width: 100%;
+      }
+      .phone-frame {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .desktop-footer {
+        display: none;
+      }
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.55; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    @keyframes rowFlash {
+      0% { background: #FFF3C4; }
+      100% { background: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="stage">
+      <!-- SMARTPHONE FRAME -->
+      <div class="phone-frame" id="phoneFrame">
+        <!-- TOP SWITCHER -->
+        <div class="top-switcher">
+          <button class="tab-btn active" data-tab="review" onclick="switchTab('review')">Review Flow</button>
+          <button class="tab-btn" data-tab="birthday" onclick="switchTab('birthday')">Lucky Birthday</button>
+          <button class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard')">
+            Manager &amp; Sheet
+            <span class="badge-count hidden" id="tabBadge">0</span>
+          </button>
+          <button class="reset-btn" title="Reset demo" onclick="resetDemo()" aria-label="Reset demo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="preview-banner">
+          Interactive No-AI Preview &bull; Final setup uses Lakeview Bistro's own number
+        </div>
+
+        <!-- PUSH NOTIFICATION TOAST -->
+        <div class="toast" id="toast" onclick="switchTab('dashboard')">
+          <div class="toast-text">
+            <strong id="toastTitle">Alert</strong>
+            <span id="toastBody">Saved</span>
+          </div>
+          <span class="toast-cta">View &rarr;</span>
+        </div>
+
+        <!-- TAB 1: REVIEW STARTER FLOW -->
+        <div class="screen active" id="screen-review">
+          <div class="wa-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <div class="wa-avatar">LB</div>
+            <div class="wa-title-wrap">
+              <div class="wa-title">Lakeview Bistro</div>
+              <div class="wa-subtitle" id="sub-review">Hauz Khas Village &bull; Business Account</div>
+            </div>
+            <div class="wa-icons">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+          </div>
+          <div class="chat-area" id="chat-review"></div>
+          <div class="chips-bar" id="chips-review"></div>
+          <form class="input-bar" onsubmit="handleSubmit(event, 'review')">
+            <div class="input-wrap">
+              <input class="chat-input" id="input-review" type="text" placeholder="Message" autocomplete="off" />
+            </div>
+            <button class="send-btn" type="submit" aria-label="Send">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- TAB 2: LUCKY BIRTHDAY FLOW -->
+        <div class="screen" id="screen-birthday">
+          <div class="wa-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <div class="wa-avatar">LB</div>
+            <div class="wa-title-wrap">
+              <div class="wa-title">Lakeview Bistro</div>
+              <div class="wa-subtitle" id="sub-birthday">Hauz Khas Village &bull; Business Account</div>
+            </div>
+            <div class="wa-icons">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+          </div>
+          <div class="chat-area" id="chat-birthday"></div>
+          <div class="chips-bar" id="chips-birthday"></div>
+          <form class="input-bar" onsubmit="handleSubmit(event, 'birthday')">
+            <div class="input-wrap">
+              <input class="chat-input" id="input-birthday" type="text" placeholder="Type DD-MM (e.g., 15-08) or STOP" autocomplete="off" />
+            </div>
+            <button class="send-btn" type="submit" aria-label="Send">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- TAB 3: MANAGER ALERTS & GOOGLE SHEET -->
+        <div class="screen" id="screen-dashboard">
+          <div class="wa-header" style="background: var(--espresso);">
+            <div class="wa-avatar">LB</div>
+            <div class="wa-title-wrap">
+              <div class="wa-title">Manager &amp; Staff Sheet</div>
+              <div class="wa-subtitle">Live private alerts &amp; birthday coupons</div>
+            </div>
+          </div>
+          <div class="dashboard-area" id="mobileDashboardMount"></div>
+        </div>
+
+        <!-- GOOGLE REVIEW MODAL -->
+        <div class="modal-backdrop" id="reviewModal" onclick="if(event.target===this) closeReviewModal()">
+          <div class="modal-card">
+            <div style="font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.6px;">Google Review Preview</div>
+            <h3 style="font-size:16px;margin-top:4px;color:var(--espresso);">Lakeview Bistro</h3>
+            <p style="font-size:11.5px;color:var(--wa-muted);margin-top:2px;">Hauz Khas Village &bull; 4.8&#9733; (1,600+ reviews)</p>
+            <div class="modal-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p style="font-size:12px;color:var(--wa-text);line-height:1.4;">Guest taps once to open your direct Google review screen and post their 5-star experience in under 5 seconds.</p>
+            <button class="modal-btn" onclick="closeReviewModal()">Done (Back to Demo)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESKTOP SIDE LIVE PANEL -->
+      <aside class="side-panel">
+        <div class="side-header">
+          <h2>Lakeview Bistro &mdash; Live Backend View</h2>
+          <p>Updates automatically as you tap inside the phone preview (Hauz Khas Village &bull; Open 9 AM&ndash;1 AM).</p>
+        </div>
+        <div id="desktopDashboardMount" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </aside>
+    </div>
+
+    <div class="desktop-footer">
+      Prepared by Rishabh Kumar &bull; WhatsApp +91 9540750866
+    </div>
+  </div>
+
+  <script>
+    const DOUBLE_TICK = `<svg width="15" height="10" viewBox="0 0 18 11" fill="none"><path d="M1 5.5L4.5 9L11 1.5" stroke="#53BDEB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 5.5L10 9L16.5 1.5" stroke="#53BDEB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+    const DEFAULT_ALERTS = [
+      {
+        id: 'sample-1',
+        time: 'Yesterday, 9:40 PM',
+        guest: 'Table 4 Guest',
+        issue: 'AC felt slightly warm near window seat.',
+        resolved: true,
+        isNew: false
+      }
+    ];
+
+    const DEFAULT_SHEET = [
+      { id: 'r1', guest: 'Ananya', ddmm: '12-03', source: 'POS Broadcast', code: 'LVB-3104', reward: 'Flat 10% Off', status: 'Redeemed', isNew: false },
+      { id: 'r2', guest: 'Karan', ddmm: '08-09', source: 'Table QR (₹0)', code: 'LVB-3912', reward: 'Free Dessert', status: 'Unused', isNew: false }
+    ];
+
+    let state = {};
+    let toastTimer = null;
+
+    function getTimeNow() {
+      const now = new Date();
+      return now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      document.querySelectorAll('.screen').forEach(sc => sc.classList.toggle('active', sc.id === 'screen-' + tab));
+      if (tab === 'dashboard') {
+        state.unreadBadge = 0;
+        renderBadge();
+      }
+    }
+
+    function renderBadge() {
+      const el = document.getElementById('tabBadge');
+      if (state.unreadBadge > 0) {
+        el.textContent = state.unreadBadge;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function showToast(title, body) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastBody').textContent = body;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+    }
+
+    function scrollBottom(id) {
+      const area = document.getElementById('chat-' + id);
+      if (area) area.scrollTop = area.scrollHeight;
+    }
+
+    function addPill(chatId, text, isDate = false) {
+      const area = document.getElementById('chat-' + chatId);
+      const pill = document.createElement('div');
+      pill.className = isDate ? 'date-pill' : 'sys-pill';
+      pill.textContent = text;
+      area.appendChild(pill);
+      scrollBottom(chatId);
+    }
+
+    function addMsg(chatId, type, html, buttons = []) {
+      const area = document.getElementById('chat-' + chatId);
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + type;
+      const ticks = type === 'outgoing' ? DOUBLE_TICK : '';
+      row.innerHTML = `<div class="bubble">${html}<div class="meta"><span>${getTimeNow()}</span>${ticks}</div></div>`;
+      if (buttons.length > 0) {
+        const wrap = document.createElement('div');
+        wrap.className = 'reply-btns';
+        buttons.forEach(b => {
+          const btn = document.createElement('button');
+          btn.className = 'wa-action-btn';
+          btn.type = 'button';
+          btn.innerHTML = b.label;
+          btn.onclick = () => {
+            if (b.disableGroup) {
+              wrap.querySelectorAll('button').forEach(x => x.disabled = true);
+            }
+            b.onClick();
+          };
+          wrap.appendChild(btn);
+        });
+        row.appendChild(wrap);
+      }
+      area.appendChild(row);
+      scrollBottom(chatId);
+    }
+
+    function showTyping(chatId, duration, callback) {
+      const area = document.getElementById('chat-' + chatId);
+      const sub = document.getElementById('sub-' + chatId);
+      const prevSub = sub.textContent;
+      sub.textContent = 'typing...';
+
+      const row = document.createElement('div');
+      row.className = 'msg-row incoming';
+      row.innerHTML = `<div class="typing-bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>`;
+      area.appendChild(row);
+      scrollBottom(chatId);
+
+      setTimeout(() => {
+        row.remove();
+        sub.textContent = prevSub;
+        callback();
+      }, duration);
+    }
+
+    function setChips(chatId, list) {
+      const bar = document.getElementById('chips-' + chatId);
+      bar.innerHTML = '';
+      list.forEach(item => {
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'chip' + (item.stop ? ' stop-chip' : '');
+        c.textContent = item.label;
+        c.onclick = () => item.onClick();
+        bar.appendChild(c);
+      });
+    }
+
+    function isValidDDMM(raw) {
+      const clean = raw.trim().replace('/', '-');
+      const m = clean.match(/^(\d{1,2})-(\d{1,2})$/);
+      if (!m) return null;
+      const d = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      return `${String(d).padStart(2, '0')}-${String(mo).padStart(2, '0')}`;
+    }
+
+    function getLuckyReward(ddmm) {
+      if (ddmm === '15-08') {
+        return { code: 'LVB-4821', reward: 'Free Mocktail on ₹500+ bill' };
+      }
+      const sum = ddmm.split('-').reduce((a, b) => a + parseInt(b, 10), 0);
+      const options = [
+        { reward: 'Free Mocktail on ₹500+ bill', base: 4200 },
+        { reward: 'Birthday Week Free Dessert', base: 5100 },
+        { reward: 'Flat 10% Off Next Visit', base: 6300 }
+      ];
+      const pick = options[sum % options.length];
+      const num = pick.base + (sum * 17 % 700);
+      return { code: `LVB-${num}`, reward: pick.reward };
+    }
+
+    function openReviewModal() {
+      document.getElementById('reviewModal').classList.add('open');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('reviewModal').classList.remove('open');
+    }
+
+    /* TAB 1 LOGIC */
+    function triggerReviewStart() {
+      if (state.reviewStage !== 'init') return;
+      state.reviewStage = 'await_rating';
+      setChips('review', []);
+      addMsg('review', 'outgoing', 'Review');
+      showTyping('review', 600, () => {
+        addMsg(
+          'review',
+          'incoming',
+          `Hi! Thanks for visiting <strong>Lakeview Bistro, Hauz Khas Village</strong> today ☕✨ How was your experience with us?`,
+          [
+            { label: '😊 Great (4–5★)', disableGroup: true, onClick: () => pickHappy() },
+            { label: '😕 Had an issue (1–3★)', disableGroup: true, onClick: () => pickIssue() }
+          ]
+        );
+      });
+    }
+
+    function pickHappy() {
+      state.reviewStage = 'await_bonus_bday';
+      addMsg('review', 'outgoing', '😊 Great (4–5★)');
+      showTyping('review', 600, () => {
+        addMsg(
+          'review',
+          'incoming',
+          `<div class="review-card">
+            <div class="review-card-top">
+              <div class="wa-avatar" style="width:32px;height:32px;font-size:12px;">LB</div>
+              <div>
+                <div style="font-size:12px;font-weight:700;">Rate Lakeview Bistro</div>
+                <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              </div>
+            </div>
+            <div class="review-card-body">
+              <div class="review-card-title">4.8★ (1,600+ Google reviews)</div>
+              <div class="review-card-sub">Tap below to share your review in 5 seconds.</div>
+            </div>
+          </div>
+          So glad you enjoyed your visit! Please leave us a quick rating on Google.`,
+          [{ label: '⭐ Open Google Review', disableGroup: false, onClick: openReviewModal }]
+        );
+
+        setTimeout(() => {
+          addMsg(
+            'review',
+            'incoming',
+            `🎁 <strong>Bonus:</strong> Want a surprise treat on your birthday? Reply with your Birth Date (<strong>DD-MM</strong>, e.g., 15-08). No birth year needed!<br><span style="font-size:11px;color:#667781;">(₹0 extra messaging fee &mdash; you messaged us first)</span>`
+          );
+          setChips('review', [
+            { label: '15-08', onClick: () => handleReviewText('15-08') },
+            { label: '26-12', onClick: () => handleReviewText('26-12') },
+            { label: 'No thanks', onClick: () => handleReviewText('No thanks') }
+          ]);
+        }, 900);
+      });
+    }
+
+    function pickIssue() {
+      state.reviewStage = 'await_issue_text';
+      addMsg('review', 'outgoing', '😕 Had an issue (1–3★)');
+      showTyping('review', 600, () => {
+        addMsg(
+          'review',
+          'incoming',
+          `We're really sorry to hear that! Please share briefly what went wrong &mdash; our Duty Manager will see this privately right away to make it right.`
+        );
+        setChips('review', [
+          { label: 'Cold coffee', onClick: () => handleReviewText('Cold coffee') },
+          { label: 'Slow service', onClick: () => handleReviewText('Slow service') },
+          { label: 'Order mix-up', onClick: () => handleReviewText('Order mix-up') }
+        ]);
+      });
+    }
+
+    function handleReviewText(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      document.getElementById('input-review').value = '';
+
+      if (state.reviewStage === 'init' && clean.toLowerCase().includes('review')) {
+        triggerReviewStart();
+        return;
+      }
+
+      if (state.reviewStage === 'await_issue_text') {
+        state.reviewStage = 'done_issue';
+        setChips('review', []);
+        addMsg('review', 'outgoing', escapeHtml(clean));
+        showTyping('review', 550, () => {
+          addMsg(
+            'review',
+            'incoming',
+            `Thank you for letting us know! We've sent a <strong>private alert to our Duty Manager</strong> right now. They will reach out shortly to resolve this.`
+          );
+          state.alerts.unshift({
+            id: 'a-' + Date.now(),
+            time: 'Just now (' + getTimeNow() + ')',
+            guest: 'Table Guest',
+            issue: clean,
+            resolved: false,
+            isNew: true
+          });
+          state.unreadBadge++;
+          renderBadge();
+          renderDashboards();
+          showToast('🔔 Private Manager Alert', `Issue: "${clean}" — Table Guest (Just now)`);
+        });
+        return;
+      }
+
+      if (state.reviewStage === 'await_bonus_bday') {
+        if (clean.toLowerCase() === 'no thanks') {
+          state.reviewStage = 'done_happy';
+          setChips('review', []);
+          addMsg('review', 'outgoing', 'No thanks');
+          showTyping('review', 450, () => {
+            addMsg('review', 'incoming', `No worries at all! See you again soon at Lakeview Bistro ☕`);
+          });
+          return;
+        }
+        const ddmm = isValidDDMM(clean);
+        if (!ddmm) {
+          addMsg('review', 'outgoing', escapeHtml(clean));
+          showTyping('review', 450, () => {
+            addMsg('review', 'incoming', `Please enter your date as <strong>DD-MM</strong> (e.g., <strong>15-08</strong>) — no birth year needed.`);
+          });
+          return;
+        }
+        state.reviewStage = 'done_happy';
+        setChips('review', []);
+        const res = getLuckyReward(ddmm);
+        addMsg('review', 'outgoing', ddmm);
+        showTyping('review', 550, () => {
+          addMsg(
+            'review',
+            'incoming',
+            `🎉 Saved! Show coupon <span class="coupon-pill">${res.code}</span> at the counter for <strong>${res.reward}</strong> (Valid till 25 Jan 2027). We'll also wish you automatically every year on <strong>${ddmm}</strong>!`
+          );
+          state.sheet.unshift({
+            id: 's-' + Date.now(),
+            guest: 'Table Guest',
+            ddmm: ddmm,
+            source: 'Table QR (₹0)',
+            code: res.code,
+            reward: res.reward,
+            status: 'Unused',
+            isNew: true
+          });
+          state.unreadBadge++;
+          renderBadge();
+          renderDashboards();
+          showToast('📊 Saved to Birthday Sheet', `Table QR (₹0 Fee) • ${ddmm} • ${res.code}`);
+        });
+        return;
+      }
+
+      addMsg('review', 'outgoing', escapeHtml(clean));
+    }
+
+    /* TAB 2 LOGIC */
+    function handleBirthdayText(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      document.getElementById('input-birthday').value = '';
+
+      if (clean.toUpperCase() === 'STOP') {
+        addMsg('birthday', 'outgoing', 'STOP');
+        setChips('birthday', []);
+        showTyping('birthday', 500, () => {
+          addMsg(
+            'birthday',
+            'incoming',
+            `You've been unsubscribed from Lakeview Bistro promotional updates. Reply <strong>START</strong> anytime if you change your mind.`
+          );
+          state.sheet.unshift({
+            id: 'o-' + Date.now(),
+            guest: 'Rahul',
+            ddmm: '—',
+            source: 'Broadcast',
+            code: '—',
+            reward: 'Unsubscribed',
+            status: 'Opted Out',
+            isNew: true
+          });
+          state.unreadBadge++;
+          renderBadge();
+          renderDashboards();
+          showToast('🛡️ Compliance Logged', 'Rahul replied STOP — marked Opted Out');
+        });
+        return;
+      }
+
+      const ddmm = isValidDDMM(clean);
+      addMsg('birthday', 'outgoing', escapeHtml(clean));
+
+      if (!ddmm) {
+        showTyping('birthday', 450, () => {
+          addMsg('birthday', 'incoming', `Please reply only with your Birth Date in <strong>DD-MM</strong> format (e.g., <strong>15-08</strong>) — no birth year needed.`);
+        });
+        return;
+      }
+
+      const res = getLuckyReward(ddmm);
+      showTyping('birthday', 600, () => {
+        addMsg(
+          'birthday',
+          'incoming',
+          `🎉 <strong>Your Birthday is Lucky!</strong> Show coupon code <span class="coupon-pill">${res.code}</span> at the Lakeview Bistro billing counter to claim: <strong>${res.reward}</strong> (Valid till 25 Jan 2027).<br><br>We've saved <strong>${ddmm}</strong> to send you an automated birthday treat every year! Reply STOP anytime to opt out.`
+        );
+        state.sheet.unshift({
+          id: 'b-' + Date.now(),
+          guest: 'Rahul',
+          ddmm: ddmm,
+          source: 'Broadcast',
+          code: res.code,
+          reward: res.reward,
+          status: 'Unused',
+          isNew: true
+        });
+        state.unreadBadge++;
+        renderBadge();
+        renderDashboards();
+        showToast('📊 Added to Staff Google Sheet', `Rahul • ${ddmm} • ${res.code}`);
+      });
+    }
+
+    function handleSubmit(e, tab) {
+      e.preventDefault();
+      const val = document.getElementById('input-' + tab).value;
+      if (tab === 'review') handleReviewText(val);
+      if (tab === 'birthday') handleBirthdayText(val);
+    }
+
+    function markAlertResolved(id) {
+      const item = state.alerts.find(a => a.id === id);
+      if (item) {
+        item.resolved = true;
+        item.isNew = false;
+        renderDashboards();
+      }
+    }
+
+    function markRowRedeemed(id) {
+      const row = state.sheet.find(r => r.id === id);
+      if (row && row.status === 'Unused') {
+        row.status = 'Redeemed';
+        row.isNew = false;
+        renderDashboards();
+      }
+    }
+
+    function toggleAccordion(btn) {
+      const content = btn.nextElementSibling;
+      const open = content.classList.toggle('open');
+      btn.querySelector('span').textContent = open ? '−' : '+';
+    }
+
+    function buildDashboardHTML() {
+      const liveAlerts = state.alerts.filter(a => !a.resolved);
+      const alertCards = state.alerts.map(a => `
+        <div class="alert-item ${a.resolved ? 'resolved' : ''} ${a.isNew ? 'flash' : ''}">
+          <div class="alert-top">
+            <span>${a.resolved ? '✓ Resolved' : '🔔 New Private Alert'} &bull; ${escapeHtml(a.guest)}</span>
+            <span style="color:#667781;font-weight:500;">${escapeHtml(a.time)}</span>
+          </div>
+          <div class="alert-msg">"${escapeHtml(a.issue)}"</div>
+          ${a.resolved
+            ? `<button class="mini-btn done" disabled>Resolved</button>`
+            : `<button class="mini-btn" onclick="markAlertResolved('${a.id}')">Mark Resolved</button>`
+          }
+        </div>
+      `).join('');
+
+      const emptyHint = liveAlerts.length === 0
+        ? `<div class="empty-hint">Tap <strong>"Had an issue (1–3★)"</strong> in Review Flow to see a live private alert appear here.</div>`
+        : '';
+
+      const sheetRows = state.sheet.map(r => {
+        let statusCell = '';
+        if (r.status === 'Redeemed') statusCell = `<span class="status-pill redeemed">Redeemed</span>`;
+        else if (r.status === 'Opted Out') statusCell = `<span class="status-pill optout">Opted Out</span>`;
+        else statusCell = `<button class="status-btn" onclick="markRowRedeemed('${r.id}')">Mark Redeemed</button>`;
+
+        return `<tr class="${r.isNew ? 'flash' : ''}">
+          <td><strong>${escapeHtml(r.guest)}</strong></td>
+          <td>${escapeHtml(r.ddmm)}</td>
+          <td>${escapeHtml(r.source)}</td>
+          <td><strong>${escapeHtml(r.code)}</strong></td>
+          <td>${escapeHtml(r.reward)}</td>
+          <td>${statusCell}</td>
+        </tr>`;
+      }).join('');
+
+      return `
+        <div class="dash-card">
+          <div class="dash-card-head">
+            <span>Private Manager WhatsApp Alerts</span>
+            <span style="background:rgba(255,255,255,0.18);padding:2px 7px;border-radius:99px;font-size:10px;">${liveAlerts.length} Open</span>
+          </div>
+          <div class="dash-body">
+            ${emptyHint}
+            ${alertCards}
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-head sheet">
+            <span>Staff Google Sheet &mdash; Birthday &amp; Coupon Tracker</span>
+            <span style="font-size:10px;opacity:0.9;">${state.sheet.length} Rows</span>
+          </div>
+          <div class="sheet-scroll">
+            <table class="sheet-table">
+              <thead>
+                <tr><th>Guest</th><th>DD-MM</th><th>Source</th><th>Code</th><th>Reward</th><th>Status</th></tr>
+              </thead>
+              <tbody>${sheetRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <button class="accordion-trigger" type="button" onclick="toggleAccordion(this)">
+            Quick Package Reference <span>+</span>
+          </button>
+          <div class="accordion-content">
+            &bull; <strong>Option A &mdash; Review Starter:</strong> ₹3,998 one-time (50% advance: ₹1,999)<br>
+            &bull; <strong>Bulk + Lucky Birthday Add-On:</strong> ₹3,999 one-time<br>
+            &bull; <strong>Combined Bundle:</strong> ₹7,997 one-time (50% advance: ₹3,998.50)<br>
+            &bull; <strong>Optional Monthly Care:</strong> ₹999/mo<br>
+            &bull; <strong>Direct Meta India Marketing Rate:</strong> ₹0.8631/delivered msg (+ GST) &bull; First 1,000 service replies/mo FREE, then ₹0.1150/msg &bull; Failed &amp; incoming = ₹0<br>
+            &bull; <strong>Contact:</strong> Rishabh Kumar &bull; Badarpur, New Delhi &bull; +91 9540750866
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboards() {
+      const html = buildDashboardHTML();
+      document.getElementById('mobileDashboardMount').innerHTML = html;
+      document.getElementById('desktopDashboardMount').innerHTML = html;
+      state.alerts.forEach(a => a.isNew = false);
+      state.sheet.forEach(r => r.isNew = false);
+    }
+
+    function resetDemo() {
+      state = {
+        reviewStage: 'init',
+        unreadBadge: 0,
+        alerts: DEFAULT_ALERTS.map(a => ({ ...a })),
+        sheet: DEFAULT_SHEET.map(r => ({ ...r }))
+      };
+      renderBadge();
+      renderDashboards();
+
+      /* Init Tab 1 */
+      document.getElementById('chat-review').innerHTML = '';
+      addPill('review', 'Today', true);
+      addPill('review', 'Guest scanned Table QR / Bill Folder Card');
+      setChips('review', [
+        { label: 'Tap to send "Review"', onClick: triggerReviewStart }
+      ]);
+
+      /* Init Tab 2 */
+      document.getElementById('chat-birthday').innerHTML = '';
+      addPill('birthday', 'Today', true);
+      addPill('birthday', 'Opted-in broadcast • Direct Meta rate ₹0.8631/msg (pre-GST)');
+      addMsg(
+        'birthday',
+        'incoming',
+        `Hi Rahul! Celebrate with <strong>Lakeview Bistro</strong> &mdash; check if your Birthday is Lucky this season! 🎉 Reply with your Birth Date (e.g., <strong>15-08</strong>) to unlock a surprise treat. Reply STOP to opt out.`
+      );
+      setChips('birthday', [
+        { label: '15-08', onClick: () => handleBirthdayText('15-08') },
+        { label: '02-11', onClick: () => handleBirthdayText('02-11') },
+        { label: '26-12', onClick: () => handleBirthdayText('26-12') },
+        { label: 'STOP', stop: true, onClick: () => handleBirthdayText('STOP') }
+      ]);
+    }
+
+    resetDemo();
+  </script>
+</body>
+</html>
