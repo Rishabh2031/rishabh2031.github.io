@@ -15,6 +15,12 @@
 {"@context":"https://schema.org","@type":"Person","name":"Rishabh Kumar","jobTitle":"Website Developer & Digital Marketer","email":"mailto:rishabh.kumarjmk@gmail.com","telephone":"+919540750866","address":{"@type":"PostalAddress","addressLocality":"Delhi","addressCountry":"IN"},"sameAs":["https://www.linkedin.com/in/rishabh-karn-dev/","https://github.com/Rishabh2031"]}
 </script>
 <style>
+ .demo-frame-wrap{position:relative;width:100%;height:860px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#FAF7F2;box-shadow:0 20px 50px -24px rgba(0,0,0,.45)}
+.demo-frame-wrap iframe{width:100%;height:100%;border:0;display:block}
+.demo-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.demo-note{font-size:14px;color:var(--muted);margin:14px 0 0}
+@media(max-width:860px){.demo-frame-wrap{height:780px}}
+@media(max-width:500px){.demo-frame-wrap{height:700px;border-radius:16px}}
 :root{--bg:#12151C;--bg2:#1A1F29;--line:#2A3140;--text:#EEF1F6;--muted:#A9B2C3;--accent:#7FB0FF;--on-accent:#0B1220;--r:20px}
 :root[data-theme=light]{--bg:#F6F7FA;--bg2:#FFFFFF;--line:#DDE2EB;--text:#12151C;--muted:#49536A;--accent:#1F5EFF;--on-accent:#FFFFFF}
 *{box-sizing:border-box}
@@ -211,6 +217,24 @@ a.svc{display:block;text-decoration:none;color:inherit}.ask{display:inline-block
 </form></div>
 <div class="direct reveal" id="direct"></div>
 </div></section>
+ <section id="whatsapp-demo" data-section>
+  <div class="wrap">
+    <h2>WhatsApp Automation Demo</h2>
+    <p class="lead">Interactive sample built for cafes and restaurants &mdash; tap through the Review Flow, Lucky Birthday coupon system, and live Manager Alerts &amp; Staff Sheet directly below.</p>
+    <div class="demo-frame-wrap">
+      <iframe
+        src="./demos/lakeview-bistro-whatsapp-demo.html"
+        title="Lakeview Bistro WhatsApp Automation Interactive Demo"
+        loading="lazy">
+      </iframe>
+    </div>
+    <div class="demo-actions">
+      <a class="btn primary" href="./demos/lakeview-bistro-whatsapp-demo.html" target="_blank" rel="noopener">Open Full Screen &#8599;</a>
+      <a class="btn ghost" href="https://wa.me/919540750866?text=Hi%20Rishabh%2C%20I%20saw%20your%20WhatsApp%20Automation%20demo%20and%20want%20this%20for%20my%20business." target="_blank" rel="noopener">Get This For Your Business</a>
+    </div>
+    <p class="demo-note">Sample preview for Lakeview Bistro &mdash; final setup connects to the client&rsquo;s own WhatsApp Business number and Google Sheet.</p>
+  </div>
+</section>
 </main>
 <footer><div class="wrap"><span id="copy"></span><address class="fc">Badarpur, New Delhi<br><a href="tel:+919540750866">+91 9540750866</a><br><a href="mailto:rishabh.kumarjmk@gmail.com">rishabh.kumarjmk@gmail.com</a></address><a class="btn ghost" href="#home">Back to top</a></div></footer>
 <a class="wa" href="https://wa.me/919540750866?text=Hi%20Rishabh,%20I%20want%20to%20discuss%20a%20website" target="_blank" rel="noopener" aria-label="Chat with Rishabh on WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-5A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4.2-1.1zM9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg></a>
